@@ -1,3 +1,4 @@
+import argparse
 import numpy as np
 from neural_network import X, Y, forward_pass
 from pso import run_pso
@@ -5,32 +6,48 @@ from pso import run_pso
 
 def main():
 
+    # Command-line arguments
+    parser = argparse.ArgumentParser(description="PSO XOR Training")
+    parser.add_argument("--w", type=float, default=1.0,
+                        help="Inertia weight (default: 1.0)")
+    args = parser.parse_args()
+
     # PSO configuration
     n_particles = 20
     dimensions = 13
     max_iterations = 100
     target_error = 0.05
     seed = 42
+    w = args.w
+
+    # Select algorithm variant
+    if w == 1.0:
+        algorithm = "Original PSO (1995)"
+    else:
+        algorithm = "Fixed Inertia Weight PSO"
 
     print("=" * 55)
-    print("       PARTICLE SWARM OPTIMIZATION (1995)")
+    print("           PARTICLE SWARM OPTIMIZATION")
     print("          XOR Neural Network Training")
     print("=" * 55)
 
+    print(f"Algorithm            : {algorithm}")
     print(f"Network architecture : 2-3-1")
     print(f"Swarm size           : {n_particles}")
     print(f"Dimensions           : {dimensions}")
+    print(f"Inertia weight       : {w}")
     print(f"Maximum iterations   : {max_iterations}")
     print(f"Target MSE           : {target_error}")
     print(f"Random seed          : {seed}")
 
-    # Run Original PSO
+    # Run PSO
     best_position, best_score, history = run_pso(
         n_particles=n_particles,
         dimensions=dimensions,
         max_iterations=max_iterations,
         target_error=target_error,
-        seed=seed
+        seed=seed,
+        w=w
     )
 
     # Display convergence history

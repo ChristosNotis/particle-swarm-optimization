@@ -25,7 +25,7 @@ def initialize_bests(positions):
 
 # Update particle velocities and positions
 def update_swarm(positions, velocities, pbest_positions, gbest_position,
-                 rng, c1=2.0, c2=2.0, vmax=4.0, bound=10.0):
+                 rng, c1=2.0, c2=2.0, vmax=4.0, bound=10.0, w=1.0):
 
     # Random coefficients for each particle and dimension
     r1 = rng.random(positions.shape)
@@ -35,8 +35,8 @@ def update_swarm(positions, velocities, pbest_positions, gbest_position,
     cognitive = c1 * r1 * (pbest_positions - positions)
     social = c2 * r2 * (gbest_position - positions)
 
-    # Original PSO velocity update (1995)
-    velocities = velocities + cognitive + social
+    # Velocity update with inertia weight
+    velocities = w * velocities + cognitive + social
 
     # Limit particle velocities
     velocities = np.clip(velocities, -vmax, vmax)
@@ -70,9 +70,9 @@ def update_bests(positions, pbest_positions, pbest_scores):
 
     return pbest_positions, pbest_scores, gbest_position, gbest_score
 
-# Run the Original Particle Swarm Optimization algorithm
+# Run Particle Swarm Optimization
 def run_pso(n_particles=20, dimensions=13, max_iterations=100,
-            target_error=0.05, seed=42):
+            target_error=0.05, seed=42, w=1.0):
 
     rng = np.random.default_rng(seed)
 
@@ -96,7 +96,8 @@ def run_pso(n_particles=20, dimensions=13, max_iterations=100,
 
         # Update velocities and positions
         positions, velocities = update_swarm(
-            positions, velocities, pbest_positions, gbest_position, rng
+            positions, velocities, pbest_positions, gbest_position,
+            rng, w=w
         )
 
         # Update personal and global bests
