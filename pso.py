@@ -71,9 +71,11 @@ def update_bests(positions, pbest_positions, pbest_scores):
     return pbest_positions, pbest_scores, gbest_position, gbest_score
 
 # Run Particle Swarm Optimization
+# Run Particle Swarm Optimization
 def run_pso(n_particles=20, dimensions=13, max_iterations=100,
             target_error=0.05, seed=42, w=1.0,
-            linear=False, w_max=0.9, w_min=0.4):
+            linear=False, w_max=0.9, w_min=0.4,
+            early_stopping=True):
 
     rng = np.random.default_rng(seed)
 
@@ -91,8 +93,8 @@ def run_pso(n_particles=20, dimensions=13, max_iterations=100,
     # Main optimization loop
     for iteration in range(1, max_iterations + 1):
 
-        # Check stopping criterion
-        if gbest_score < target_error:
+        # Optional early stopping
+        if early_stopping and gbest_score < target_error:
             break
 
         # Calculate inertia weight
