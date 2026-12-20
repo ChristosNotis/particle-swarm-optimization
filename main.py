@@ -8,8 +8,15 @@ def main():
 
     # Command-line arguments
     parser = argparse.ArgumentParser(description="PSO XOR Training")
-    parser.add_argument("--w", type=float, default=1.0,
-                        help="Inertia weight (default: 1.0)")
+
+    group = parser.add_mutually_exclusive_group()
+
+    group.add_argument("--w", type=float, default=1.0,
+                       help="Fixed inertia weight (default: 1.0)")
+
+    group.add_argument("--linear", action="store_true",
+                       help="Enable linearly decreasing inertia weight")
+
     args = parser.parse_args()
 
     # PSO configuration
@@ -19,23 +26,34 @@ def main():
     target_error = 0.05
     seed = 42
     w = args.w
+    linear = args.linear
+    w_max = 0.9
+    w_min = 0.4
 
     # Select algorithm variant
-    if w == 1.0:
+    if linear:
+        algorithm = "Linear Decreasing Inertia Weight PSO"
+    elif w == 1.0:
         algorithm = "Original PSO (1995)"
     else:
         algorithm = "Fixed Inertia Weight PSO"
 
-    print("=" * 55)
-    print("           PARTICLE SWARM OPTIMIZATION")
-    print("          XOR Neural Network Training")
-    print("=" * 55)
+    print("=" * 60)
+    print("              PARTICLE SWARM OPTIMIZATION")
+    print("             XOR Neural Network Training")
+    print("=" * 60)
 
     print(f"Algorithm            : {algorithm}")
     print(f"Network architecture : 2-3-1")
     print(f"Swarm size           : {n_particles}")
     print(f"Dimensions           : {dimensions}")
-    print(f"Inertia weight       : {w}")
+
+    if linear:
+        print(f"Maximum inertia (w)  : {w_max}")
+        print(f"Minimum inertia (w)  : {w_min}")
+    else:
+        print(f"Inertia weight       : {w}")
+
     print(f"Maximum iterations   : {max_iterations}")
     print(f"Target MSE           : {target_error}")
     print(f"Random seed          : {seed}")
@@ -47,25 +65,35 @@ def main():
         max_iterations=max_iterations,
         target_error=target_error,
         seed=seed,
-        w=w
+        w=w,
+        linear=linear,
+        w_max=w_max,
+        w_min=w_min
     )
 
     # Display convergence history
-    print("-" * 55)
-    print("               CONVERGENCE HISTORY")
-    print("-" * 55)
+    print("-" * 60)
+    print("                  CONVERGENCE HISTORY")
+    print("-" * 60)
 
     for i, score in enumerate(history):
-        print(f"Iteration {i:03d} | Best MSE: {score:.8f}")
+        if linear and i > 0:
+            progress = (i - 1) / max(max_iterations - 1, 1)
+            current_w = w_max - (w_max - w_min) * progress
+
+            print(f"Iteration {i:03d} | Best MSE: {score:.8f} "
+                  f"| w: {current_w:.4f}")
+        else:
+            print(f"Iteration {i:03d} | Best MSE: {score:.8f}")
 
     # Calculate final predictions
     predictions = forward_pass(X, best_position)
     classifications = (predictions >= 0.5).astype(int)
     accuracy = np.mean(classifications == Y) * 100
 
-    print("-" * 55)
-    print("                XOR PREDICTIONS")
-    print("-" * 55)
+    print("-" * 60)
+    print("                   XOR PREDICTIONS")
+    print("-" * 60)
     print("Input       Target      Prediction      Class")
 
     for i in range(len(X)):
@@ -78,22 +106,31 @@ def main():
               f"{prediction:.6f}         {classification}")
 
     # Training summary
-    print("-" * 55)
-    print("                TRAINING RESULTS")
-    print("-" * 55)
+    iterations = len(history) - 1
+
+    print("-" * 60)
+    print("                   TRAINING RESULTS")
+    print("-" * 60)
 
     print(f"Initial MSE          : {history[0]:.8f}")
     print(f"Final MSE            : {best_score:.8f}")
-    print(f"Iterations           : {len(history) - 1}")
+    print(f"Iterations           : {iterations}")
     print(f"Fitness evaluations  : {len(history) * n_particles}")
     print(f"Accuracy             : {accuracy:.2f}%")
+
+    if linear and iterations > 0:
+        progress = (iterations - 1) / max(max_iterations - 1, 1)
+        final_w = w_max - (w_max - w_min) * progress
+
+        print(f"Initial inertia (w)  : {w_max:.4f}")
+        print(f"Final inertia (w)    : {final_w:.4f}")
 
     if best_score < target_error:
         print("Target reached       : YES")
     else:
         print("Target reached       : NO")
 
-    print("=" * 55)
+    print("=" * 60)
 
 
 if __name__ == "__main__":

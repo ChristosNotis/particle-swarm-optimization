@@ -72,7 +72,8 @@ def update_bests(positions, pbest_positions, pbest_scores):
 
 # Run Particle Swarm Optimization
 def run_pso(n_particles=20, dimensions=13, max_iterations=100,
-            target_error=0.05, seed=42, w=1.0):
+            target_error=0.05, seed=42, w=1.0,
+            linear=False, w_max=0.9, w_min=0.4):
 
     rng = np.random.default_rng(seed)
 
@@ -94,10 +95,17 @@ def run_pso(n_particles=20, dimensions=13, max_iterations=100,
         if gbest_score < target_error:
             break
 
+        # Calculate inertia weight
+        if linear:
+            progress = (iteration - 1) / max(max_iterations - 1, 1)
+            current_w = w_max - (w_max - w_min) * progress
+        else:
+            current_w = w
+
         # Update velocities and positions
         positions, velocities = update_swarm(
             positions, velocities, pbest_positions, gbest_position,
-            rng, w=w
+            rng, w=current_w
         )
 
         # Update personal and global bests
